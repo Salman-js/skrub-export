@@ -91,11 +91,11 @@ func labToSRGB(L, a, b float64) (float64, float64, float64) {
 }
 
 var (
-	hexColorRe = regexp.MustCompile(`(?i)^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$`)
-	rgbCommaRe = regexp.MustCompile(`(?i)^rgba?\(\s*([.\d]+)\s*,\s*([.\d]+)\s*,\s*([.\d]+)(?:\s*,\s*([.\d]+))?\s*\)$`)
-	rgbSpaceRe = regexp.MustCompile(`(?i)^rgba?\(\s*([.\d]+)\s+([.\d]+)\s+([.\d]+)(?:\s*/\s*([.\d%]+))?\s*\)$`)
-	oklabRe    = regexp.MustCompile(`(?i)^oklab\(\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)(?:\s*/\s*([.\d%]+))?\s*\)$`)
-	labRe      = regexp.MustCompile(`(?i)^lab\(\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)(?:\s*/\s*([.\d%]+))?\s*\)$`)
+	hexColorRe    = regexp.MustCompile(`(?i)^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$`)
+	rgbCommaRe    = regexp.MustCompile(`(?i)^rgba?\(\s*([.\d]+)\s*,\s*([.\d]+)\s*,\s*([.\d]+)(?:\s*,\s*([.\d]+))?\s*\)$`)
+	rgbSpaceRe    = regexp.MustCompile(`(?i)^rgba?\(\s*([.\d]+)\s+([.\d]+)\s+([.\d]+)(?:\s*/\s*([.\d%]+))?\s*\)$`)
+	oklabRe       = regexp.MustCompile(`(?i)^oklab\(\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)(?:\s*/\s*([.\d%]+))?\s*\)$`)
+	labRe         = regexp.MustCompile(`(?i)^lab\(\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)(?:\s*/\s*([.\d%]+))?\s*\)$`)
 	transparentRe = regexp.MustCompile(`(?i)^transparent$`)
 	noneRe        = regexp.MustCompile(`(?i)^none$`)
 )
@@ -206,11 +206,7 @@ func ParseHex(value string) (HexColor, bool) {
 		}
 		a = float64(a64) / 255
 	}
-	r, g, b := float64(r64), float64(g64), float64(b64)
-	if math.IsNaN(r) || math.IsNaN(g) || math.IsNaN(b) || math.IsNaN(a) {
-		return HexColor{}, false
-	}
-	return HexColor{R: r, G: g, B: b, A: a}, true
+	return HexColor{R: float64(r64), G: float64(g64), B: float64(b64), A: a}, true
 }
 
 // IsOpaque reports whether a hex color is fully opaque (alpha >= 0.999).
@@ -401,7 +397,7 @@ func huePaletteName(hex string) string {
 		hueName = "zinc"
 	}
 
-	shade := 500
+	var shade int
 	switch {
 	case l >= 0.93:
 		shade = 50

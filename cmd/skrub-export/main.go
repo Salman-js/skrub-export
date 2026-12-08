@@ -19,8 +19,23 @@ import (
 	skrubexport "github.com/Salman-js/skrub-export"
 )
 
+// Set by GoReleaser ldflags.
+var (
+	version = "dev"
+	commit  = "none"
+	date    = "unknown"
+)
+
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+}
+
+func eprintf(w io.Writer, format string, args ...any) {
+	_, _ = fmt.Fprintf(w, format, args...)
+}
+
+func eprintln(w io.Writer, args ...any) {
+	_, _ = fmt.Fprintln(w, args...)
 }
 
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
@@ -30,19 +45,25 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	outDir := fs.String("out", ".", "directory to write exported files (use - for stdout of the first file only)")
 	slug := fs.String("slug", "", "optional slug override for file names / header comments")
 	list := fs.Bool("list-formats", false, "print supported formats and exit")
+	showVersion := fs.Bool("version", false, "print version and exit")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
 
+	if *showVersion {
+		eprintf(stdout, "skrub-export %s (%s) %s\n", version, commit, date)
+		return 0
+	}
+
 	if *list {
 		for _, f := range skrubexport.ExportFormats {
-			fmt.Fprintln(stdout, f)
+			eprintln(stdout, f)
 		}
 		return 0
 	}
 
 	if *format == "" {
-		fmt.Fprintln(stderr, "error: -format is required")
+		eprintln(stderr, "error: -format is required")
 		fs.Usage()
 		return 2
 	}
@@ -54,13 +75,13 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 
 	raw, err := readInput(path, stdin)
 	if err != nil {
-		fmt.Fprintf(stderr, "error: read input: %v\n", err)
+		eprintf(stderr, "error: read input: %v\n", err)
 		return 1
 	}
 
 	var input skrubexport.ExportInput
 	if err := json.Unmarshal(raw, &input); err != nil {
-		fmt.Fprintf(stderr, "error: parse JSON: %v\n", err)
+		eprintf(stderr, "error: parse JSON: %v\n", err)
 		return 1
 	}
 	if *slug != "" {
@@ -69,7 +90,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 
 	result, err := skrubexport.ExportCapture(skrubexport.ExportFormat(*format), input)
 	if err != nil {
-		fmt.Fprintf(stderr, "error: %v\n", err)
+		eprintf(stderr, "error: %v\n", err)
 		return 1
 	}
 
@@ -79,27 +100,27 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		_, err := io.WriteString(stdout, result.Files[0].Content)
 		if err != nil {
-			fmt.Fprintf(stderr, "error: write stdout: %v\n", err)
+			eprintf(stderr, "error: write stdout: %v\n", err)
 			return 1
 		}
 		return 0
 	}
 
 	if err := os.MkdirAll(*outDir, 0o755); err != nil {
-		fmt.Fprintf(stderr, "error: create out dir: %v\n", err)
+		eprintf(stderr, "error: create out dir: %v\n", err)
 		return 1
 	}
 	for _, f := range result.Files {
 		dest := filepath.Join(*outDir, filepath.FromSlash(f.Path))
 		if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
-			fmt.Fprintf(stderr, "error: mkdir %s: %v\n", filepath.Dir(dest), err)
+			eprintf(stderr, "error: mkdir %s: %v\n", filepath.Dir(dest), err)
 			return 1
 		}
 		if err := os.WriteFile(dest, []byte(f.Content), 0o644); err != nil {
-			fmt.Fprintf(stderr, "error: write %s: %v\n", dest, err)
+			eprintf(stderr, "error: write %s: %v\n", dest, err)
 			return 1
 		}
-		fmt.Fprintln(stderr, dest)
+		eprintln(stderr, dest)
 	}
 	return 0
 }

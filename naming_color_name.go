@@ -376,17 +376,16 @@ func NameColors(colors []ColorToken, components []Component) []NamedValue {
 	}
 	var slots []slot
 
-	take := func(name, value, comment string, group int) bool {
+	take := func(name, value, comment string, group int) {
 		if value == "" || claimed[value] || usedNames[name] {
-			return false
+			return
 		}
 		if _, ok := byVal[value]; !ok {
-			return false
+			return
 		}
 		claimed[value] = true
 		usedNames[name] = true
 		slots = append(slots, slot{name: name, value: value, comment: comment, group: group})
-		return true
 	}
 
 	findBest := func(pred func(*colorInfo) bool, score func(*colorInfo) float64) *colorInfo {
@@ -703,7 +702,7 @@ func NameColors(colors []ColorToken, components []Component) []NamedValue {
 	coreOrder := map[string]int{
 		"background": 1, "foreground": 2, "card": 3, "muted": 4,
 		"muted-foreground": 5, "border": 6, "primary": 7, "primary-foreground": 8,
-		"accent": 9,
+		"accent":            9,
 		"button-primary-bg": 20, "button-primary-text": 21, "button-primary-border": 22,
 		"heading": 23, "link": 24,
 	}

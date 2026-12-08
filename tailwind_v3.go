@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"regexp"
 	"strings"
-
 )
 
 func init() {
@@ -13,10 +12,11 @@ func init() {
 
 var jsIdentRe = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
 
-func toObjectLiteral(entries []NamedValue, indent int) string {
+func toObjectLiteral(entries []NamedValue) string {
 	if len(entries) == 0 {
 		return "{}"
 	}
+	const indent = 4
 	pad := strings.Repeat(" ", indent)
 	padClose := strings.Repeat(" ", indent-2)
 	lines := make([]string, 0, len(entries))
@@ -99,7 +99,7 @@ func exportTailwindV3(input ExportInput) ([]ExportFile, error) {
 
 	paddingBlock := ""
 	if len(named.Paddings) > 0 {
-		paddingBlock = "\n  padding: " + toObjectLiteral(named.Paddings, 4) + ","
+		paddingBlock = "\n  padding: " + toObjectLiteral(named.Paddings) + ","
 	}
 
 	slug := strings.TrimSpace(input.Slug)
@@ -111,20 +111,20 @@ func exportTailwindV3(input ExportInput) ([]ExportFile, error) {
 	content := header + `
 /** @type {import('tailwindcss').Config} */
 const themeExtend = {
-  colors: ` + toObjectLiteral(named.Colors, 4) + `,
-  spacing: ` + toObjectLiteral(spacingEntries, 4) + `,
-  borderRadius: ` + toObjectLiteral(named.Radii, 4) + `,
-  borderWidth: ` + toObjectLiteral(named.Borders, 4) + `,
-  boxShadow: ` + toObjectLiteral(named.Shadows, 4) + `,
+  colors: ` + toObjectLiteral(named.Colors) + `,
+  spacing: ` + toObjectLiteral(spacingEntries) + `,
+  borderRadius: ` + toObjectLiteral(named.Radii) + `,
+  borderWidth: ` + toObjectLiteral(named.Borders) + `,
+  boxShadow: ` + toObjectLiteral(named.Shadows) + `,
   fontFamily: ` + fontFamilyLiteral + `,
-  fontSize: ` + toObjectLiteral(named.FontSizes, 4) + `,
-  fontWeight: ` + toObjectLiteral(named.FontWeights, 4) + `,
-  lineHeight: ` + toObjectLiteral(named.LineHeights, 4) + `,
-  letterSpacing: ` + toObjectLiteral(named.LetterSpacings, 4) + `,
-  transitionDuration: ` + toObjectLiteral(named.Motion.Duration, 4) + `,
-  transitionTimingFunction: ` + toObjectLiteral(named.Motion.Easing, 4) + `,
-  transitionDelay: ` + toObjectLiteral(named.Motion.Delay, 4) + `,
-  screens: ` + toObjectLiteral(named.Breakpoints, 4) + `,` + paddingBlock + `
+  fontSize: ` + toObjectLiteral(named.FontSizes) + `,
+  fontWeight: ` + toObjectLiteral(named.FontWeights) + `,
+  lineHeight: ` + toObjectLiteral(named.LineHeights) + `,
+  letterSpacing: ` + toObjectLiteral(named.LetterSpacings) + `,
+  transitionDuration: ` + toObjectLiteral(named.Motion.Duration) + `,
+  transitionTimingFunction: ` + toObjectLiteral(named.Motion.Easing) + `,
+  transitionDelay: ` + toObjectLiteral(named.Motion.Delay) + `,
+  screens: ` + toObjectLiteral(named.Breakpoints) + `,` + paddingBlock + `
 };
 
 export default {

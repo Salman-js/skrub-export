@@ -135,16 +135,6 @@ func jsFinite(n float64) bool {
 	return !math.IsNaN(n) && !math.IsInf(n, 0)
 }
 
-func localeCompare(a, b string) int {
-	if a < b {
-		return -1
-	}
-	if a > b {
-		return 1
-	}
-	return 0
-}
-
 // NormalizeLength rewrites scientific-notation lengths to px when truncatable.
 func NormalizeLength(value string) string {
 	v := strings.TrimSpace(value)
