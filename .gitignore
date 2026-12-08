@@ -1,0 +1,21 @@
+# Binaries
+/skrub-export
+/skrub-export.exe
+/dist/
+/bin/
+*.exe
+*.test
+*.out
+
+# Coverage
+coverage.out
+coverage.html
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Go
+vendor/
